@@ -1,0 +1,35 @@
+# 等级评审达标路径推理器配置文件
+#
+# 此文件为配置模板，复制为 config.yaml 后修改使用
+
+# LLM 配置
+llm:
+  # 提供商: openai / anthropic / gemini / mock
+  # mock 模式不调用真实 API，适合测试
+  provider: mock
+
+  # API Key（从环境变量读取，此处可留空）
+  api_key: ""
+
+  # 模型名称
+  model: ""
+
+  # OpenAI 代理地址（可选，用于企业内网）
+  base_url: ""
+
+  # 生成参数
+  temperature: 0.7
+  max_tokens: 2048
+
+# 报告配置
+report_language: zh-CN
+report_detail_level: detailed  # simple / detailed
+
+# 调试模式
+debug: false
+dry_run: false
+verbose: false
+
+# 输出配置
+output_format: json  # json / html / markdown / all
+output_dir: ""

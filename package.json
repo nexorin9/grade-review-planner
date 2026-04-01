@@ -1,0 +1,32 @@
+{
+  "name": "grade-review-planner",
+  "version": "1.0.0",
+  "description": "医院等级评审达标路径推理器 - 基于知识图谱和LLM的评审辅助工具",
+  "main": "dist/index.js",
+  "bin": {
+    "grplanner": "./bin/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node bin/cli.js",
+    "dev": "ts-node src/index.ts",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "hospital",
+    "grade-review",
+    "knowledge-graph",
+    "llm",
+    "healthcare"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2"
+  }
+}

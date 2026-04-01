@@ -1,0 +1,48 @@
+# Environment
+.env
+.env.local
+.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node.js
+node_modules/
+.npm
+.yarn
+dist/
+build/
+coverage/
+.nyc_output/
+
+# Project specific
+data/outputs/
+data/logs/
+logs/
+*.log
+*.tmp
+*.temp
+
+# Round metadata (not project files)
+score.json
+progress.txt
+
+# Misc
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

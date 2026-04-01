@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>等级评审达标路径 - 示例市人民医院</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部统计 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 选项卡 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: #f0f0f0;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 依赖图 */
+        #dependency-graph {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .node {
+            cursor: pointer;
+        }
+
+        .node circle {
+            stroke: #fff;
+            stroke-width: 2px;
+            transition: all 0.2s;
+        }
+
+        .node:hover circle {
+            stroke: #333;
+            stroke-width: 3px;
+        }
+
+        .node text {
+            font-size: 11px;
+            fill: #333;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .link {
+            stroke: #999;
+            stroke-opacity: 0.6;
+            fill: none;
+        }
+
+        .link.critical {
+            stroke: #dc3545;
+            stroke-opacity: 1;
+            stroke-width: 2px;
+        }
+
+        /* 甘特图 */
+        #gantt-chart {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .gantt-bar {
+            rx: 4;
+            ry: 4;
+        }
+
+        .gantt-bar.met {
+            fill: #28a745;
+        }
+
+        .gantt-bar.partially_met {
+            fill: #ffc107;
+        }
+
+        .gantt-bar.unmet {
+            fill: #dc3545;
+        }
+
+        .gantt-bar.critical {
+            stroke: #333;
+            stroke-width: 2px;
+        }
+
+        .gantt-axis text {
+            font-size: 12px;
+            fill: #666;
+        }
+
+        .gantt-axis line, .gantt-axis path {
+            stroke: #ddd;
+        }
+
+        /* 详情面板 */
+        .detail-panel {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            padding: 24px;
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .detail-panel.show {
+            display: block;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .detail-close:hover {
+            color: #333;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .detail-section {
+            margin-bottom: 16px;
+        }
+
+        .detail-section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .detail-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-met { background: #d4edda; color: #155724; }
+        .badge-partially_met { background: #fff3cd; color: #856404; }
+        .badge-unmet { background: #f8d7da; color: #721c24; }
+        .badge-unknown { background: #e2e3e5; color: #383d41; }
+        .badge-critical { background: #f8d7da; color: #721c24; }
+        .badge-core { background: #e7e7ff; color: #4a4a8a; }
+
+        .detail-recommendation {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* 未达标条款列表 */
+        .clause-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .clause-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .clause-item:hover {
+            background: #f8f9fa;
+        }
+
+        .clause-priority {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .priority-critical { background: #dc3545; }
+        .priority-high { background: #fd7e14; }
+        .priority-medium { background: #ffc107; color: #333; }
+        .priority-low { background: #6c757d; }
+
+        .clause-info {
+            flex: 1;
+        }
+
+        .clause-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .clause-meta {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* 图例说明 */
+        .graph-legend {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.95);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 100;
+        }
+
+        .graph-container {
+            position: relative;
+        }
+
+        /* 时间估算 */
+        .time-estimate {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .time-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .time-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .time-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部统计 -->
+        <div class="header">
+            <h1>🏥 示例市人民医院 - 等级评审达标路径分析</h1>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value">65.5%</div>
+                    <div class="stat-label">达标率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">19</div>
+                    <div class="stat-label">已达标条款</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">10</div>
+                    <div class="stat-label">未达标条款</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">关键路径条款</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">18.0</div>
+                    <div class="stat-label">预计工作量(天)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 选项卡 -->
+        <div class="tabs">
+            <button class="tab active" data-tab="graph">📊 依赖关系图</button>
+            <button class="tab" data-tab="gantt">📅 达标甘特图</button>
+            <button class="tab" data-tab="list">📋 未达标条款</button>
+        </div>
+
+        <!-- 依赖关系图 -->
+        <div id="tab-graph" class="tab-content active">
+            <div class="legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#28a745"></div> 已达标</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#ffc107"></div> 部分达标</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#dc3545"></div> 未达标</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#6c757d"></div> 未知</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#dc3545;width:20px;height:3px;border-radius:0"></div> 关键路径</div>
+            </div>
+            <div class="graph-container">
+                <div class="graph-legend">
+                    <div>★ 核心条款</div>
+                    <div>A 基本条款</div>
+                    <div>B 可选条款</div>
+                </div>
+                <div id="dependency-graph"></div>
+            </div>
+        </div>
+
+        <!-- 甘特图 -->
+        <div id="tab-gantt" class="tab-content">
+            <h3 style="margin-bottom:16px">达标时间线预测</h3>
+            <div id="gantt-chart"></div>
+            <div class="time-estimate">
+                <div class="time-card">
+                    <div class="time-label">乐观估计</div>
+                    <div class="time-value">14.4 天</div>
+                </div>
+                <div class="time-card">
+                    <div class="time-label">最可能</div>
+                    <div class="time-value">18.0 天</div>
+                </div>
+                <div class="time-card">
+                    <div class="time-label">保守估计</div>
+                    <div class="time-value">27.0 天</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 未达标条款列表 -->
+        <div id="tab-list" class="tab-content">
+            <h3 style="margin-bottom:16px">按优先级排序的未达标条款</h3>
+            <div class="clause-list" id="clause-list"></div>
+        </div>
+    </div>
+
+    <!-- 详情面板 -->
+    <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+            <div>
+                <div class="detail-title" id="detail-title">条款详情</div>
+                <div class="detail-subtitle" id="detail-subtitle"></div>
+            </div>
+            <button class="detail-close" onclick="closeDetail()">×</button>
+        </div>
+        <div class="detail-section">
+            <div class="detail-section-title">状态</div>
+            <span class="detail-badge" id="detail-status"></span>
+            <span class="detail-badge" id="detail-level"></span>
+            <span class="detail-badge" id="detail-critical" style="display:none"></span>
+        </div>
+        <div class="detail-section">
+            <div class="detail-section-title">指标信息</div>
+            <div id="detail-metrics" style="font-size:13px;color:#666"></div>
+        </div>
+        <div class="detail-section">
+            <div class="detail-section-title">推荐行动</div>
+            <div class="detail-recommendation" id="detail-recommendation"></div>
+        </div>
+    </div>
+
+    <script>
+        // 数据
+        const nodes = [{"id": "1.1", "name": "医院资质与基本条件", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": true, "priority": "low", "weight": 3.0, "recommendation": "核心条款「1.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 3.0, "priority_rank": 999}, {"id": "2.1", "name": "医疗质量管理制度", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 3.0, "recommendation": "核心条款「2.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 7, "estimated_time": 3.0, "priority_rank": 999}, {"id": "1.2", "name": "医院组织管理体系", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": true, "priority": "low", "weight": 2.5, "recommendation": "核心条款「1.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 10, "estimated_time": 2.5, "priority_rank": 999}, {"id": "2.2", "name": "病历书写与管理规范", "status": "partially_met", "status_color": "#ffc107", "level": "core", "level_icon": "★", "is_critical": false, "priority": "high", "weight": 2.5, "recommendation": "优先完善核心条款「2.2」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.5, "priority_rank": 2}, {"id": "2.3", "name": "临床路径管理", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 2.0, "recommendation": "优先完善基本条款「2.3」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.0, "priority_rank": 9}, {"id": "2.4", "name": "医疗安全不良事件报告", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「2.4」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.5, "priority_rank": 999}, {"id": "4.1", "name": "药事管理制度", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「4.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 2, "estimated_time": 2.5, "priority_rank": 999}, {"id": "7.1", "name": "医患沟通制度", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "核心条款「7.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.0, "priority_rank": 999}, {"id": "1.3", "name": "医院发展规划与年度计划", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 1.5, "recommendation": "优先完善基本条款「1.3」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 5}, {"id": "3.1", "name": "护理人员配置与资质", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": true, "priority": "low", "weight": 2.0, "recommendation": "核心条款「3.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.0, "priority_rank": 999}, {"id": "5.1", "name": "医疗设备管理制度", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "核心条款「5.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.0, "priority_rank": 999}, {"id": "6.1", "name": "医院感染管理组织", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「6.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 3, "estimated_time": 2.5, "priority_rank": 999}, {"id": "8.1", "name": "科研管理制度", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 1.5, "recommendation": "优先完善基本条款「8.1」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 6}, {"id": "8.2", "name": "继续医学教育", "status": "met", "status_color": "#28a745", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "low", "weight": 1.5, "recommendation": "基本条款「8.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 999}, {"id": "9.1", "name": "财务管理制度", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「9.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 2, "estimated_time": 2.5, "priority_rank": 999}, {"id": "10.1", "name": "信息管理系统建设", "status": "met", "status_color": "#28a745", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "基本条款「10.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.0, "priority_rank": 999}, {"id": "11.1", "name": "应急预案体系", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「11.1」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.5, "priority_rank": 999}, {"id": "4.2", "name": "处方管理与点评", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "核心条款「4.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.0, "priority_rank": 999}, {"id": "4.3", "name": "临床药师制", "status": "unmet", "status_color": "#dc3545", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 1.5, "recommendation": "抓紧完善基本条款「4.3」，优先安排资源", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 7}, {"id": "7.2", "name": "患者满意度调查", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 1.5, "recommendation": "优先完善基本条款「7.2」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 8}, {"id": "3.2", "name": "护理核心制度执行", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": true, "priority": "low", "weight": 2.5, "recommendation": "核心条款「3.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 1, "estimated_time": 2.5, "priority_rank": 999}, {"id": "5.2", "name": "医学影像管理", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 2.0, "recommendation": "优先完善基本条款「5.2」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.0, "priority_rank": 3}, {"id": "6.2", "name": "感染监测与报告", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "核心条款「6.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.0, "priority_rank": 999}, {"id": "6.3", "name": "传染病管理", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「6.3」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.5, "priority_rank": 999}, {"id": "9.2", "name": "医保管理", "status": "partially_met", "status_color": "#ffc107", "level": "core", "level_icon": "★", "is_critical": false, "priority": "high", "weight": 2.5, "recommendation": "优先完善核心条款「9.2」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.5, "priority_rank": 1}, {"id": "12.1", "name": "绩效考核体系", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": false, "priority": "medium", "weight": 1.5, "recommendation": "优先完善基本条款「12.1」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 4}, {"id": "10.2", "name": "数据安全与隐私保护", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.5, "recommendation": "核心条款「10.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.5, "priority_rank": 999}, {"id": "11.2", "name": "消防与后勤安全", "status": "met", "status_color": "#28a745", "level": "core", "level_icon": "★", "is_critical": false, "priority": "low", "weight": 2.0, "recommendation": "核心条款「11.2」已达标，保持现状", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 2.0, "priority_rank": 999}, {"id": "3.3", "name": "优质护理服务示范工程", "status": "partially_met", "status_color": "#ffc107", "level": "basic", "level_icon": "A", "is_critical": true, "priority": "critical", "weight": 1.5, "recommendation": "优先完善基本条款「3.3」，尽快达到完全达标", "prerequisites_met": true, "dependents_count": 0, "estimated_time": 1.5, "priority_rank": 0}];
+        const links = [{"source": "1.1", "target": "1.2"}, {"source": "1.2", "target": "1.3"}, {"source": "1.2", "target": "3.1"}, {"source": "1.2", "target": "5.1"}, {"source": "1.2", "target": "6.1"}, {"source": "1.2", "target": "8.1"}, {"source": "1.2", "target": "8.2"}, {"source": "1.2", "target": "9.1"}, {"source": "1.2", "target": "10.1"}, {"source": "1.2", "target": "11.1"}, {"source": "1.2", "target": "12.1"}, {"source": "2.1", "target": "2.2"}, {"source": "2.1", "target": "2.3"}, {"source": "2.1", "target": "2.4"}, {"source": "2.1", "target": "3.2"}, {"source": "2.1", "target": "4.1"}, {"source": "2.1", "target": "5.2"}, {"source": "2.1", "target": "7.1"}, {"source": "3.1", "target": "3.2"}, {"source": "3.2", "target": "3.3"}, {"source": "4.1", "target": "4.2"}, {"source": "4.1", "target": "4.3"}, {"source": "5.1", "target": "5.2"}, {"source": "6.1", "target": "6.2"}, {"source": "6.1", "target": "6.3"}, {"source": "6.1", "target": "10.2"}, {"source": "7.1", "target": "7.2"}, {"source": "9.1", "target": "9.2"}, {"source": "9.1", "target": "12.1"}, {"source": "10.1", "target": "10.2"}, {"source": "11.1", "target": "11.2"}];
+        const ganttData = [{"clause_id": "3.3", "name": "优质护理服务示范工程", "start": 0.0, "duration": 1.5, "level": "basic", "status": "partially_met", "is_critical": true, "priority": "critical"}, {"clause_id": "9.2", "name": "医保管理", "start": 1.5, "duration": 2.5, "level": "core", "status": "partially_met", "is_critical": false, "priority": "high"}, {"clause_id": "2.2", "name": "病历书写与管理规范", "start": 2.25, "duration": 2.5, "level": "core", "status": "partially_met", "is_critical": false, "priority": "high"}, {"clause_id": "5.2", "name": "医学影像管理", "start": 3.0, "duration": 2.0, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}, {"clause_id": "12.1", "name": "绩效考核体系", "start": 3.6, "duration": 1.5, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}, {"clause_id": "1.3", "name": "医院发展规划与年度计划", "start": 4.05, "duration": 1.5, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}, {"clause_id": "8.1", "name": "科研管理制度", "start": 4.5, "duration": 1.5, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}, {"clause_id": "4.3", "name": "临床药师制", "start": 4.95, "duration": 1.5, "level": "basic", "status": "unmet", "is_critical": false, "priority": "medium"}, {"clause_id": "7.2", "name": "患者满意度调查", "start": 5.4, "duration": 1.5, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}, {"clause_id": "2.3", "name": "临床路径管理", "start": 5.8500000000000005, "duration": 2.0, "level": "basic", "status": "partially_met", "is_critical": false, "priority": "medium"}];
+        const criticalPath = ["1.1", "1.2", "3.3", "3.1", "3.2"];
+
+        // 选项卡切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+
+                if (tab.dataset.tab === 'gantt') {
+                    renderGantt();
+                }
+            });
+        });
+
+        // 依赖图
+        function renderDependencyGraph() {
+            const container = document.getElementById('dependency-graph');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // 清理旧内容
+            container.innerHTML = '';
+
+            const svg = d3.select('#dependency-graph')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height);
+
+            // 创建缩放
+            const zoom = d3.zoom()
+                .scaleExtent([0.3, 3])
+                .on('zoom', (event) => {
+                    g.attr('transform', event.transform);
+                });
+
+            svg.call(zoom);
+
+            const g = svg.append('g');
+
+            // 创建力导向图
+            const simulation = d3.forceSimulation(nodes)
+                .force('link', d3.forceLink(links)
+                    .id(d => d.id)
+                    .distance(100))
+                .force('charge', d3.forceManyBody().strength(-300))
+                .force('center', d3.forceCenter(width / 2, height / 2))
+                .force('collision', d3.forceCollide().radius(40));
+
+            // 绘制边
+            const link = g.append('g')
+                .selectAll('line')
+                .data(links)
+                .join('line')
+                .attr('class', d => criticalPath.includes(d.source.id || d.source) && criticalPath.includes(d.target.id || d.target) ? 'link critical' : 'link')
+                .attr('stroke-width', 1);
+
+            // 绘制节点组
+            const node = g.append('g')
+                .selectAll('g')
+                .data(nodes)
+                .join('g')
+                .attr('class', 'node')
+                .call(d3.drag()
+                    .on('start', dragstarted)
+                    .on('drag', dragged)
+                    .on('end', dragended))
+                .on('click', (event, d) => showDetail(d));
+
+            // 绘制节点圆圈
+            node.append('circle')
+                .attr('r', d => d.level === 'core' ? 18 : 14)
+                .attr('fill', d => d.status_color);
+
+            // 绘制级别图标
+            node.append('text')
+                .attr('dy', '0.35em')
+                .attr('text-anchor', 'middle')
+                .attr('fill', d => d.status === 'met' ? 'white' : 'white')
+                .attr('font-size', d => d.level === 'core' ? '12px' : '10px')
+                .attr('font-weight', 'bold')
+                .text(d => d.level_icon);
+
+            // 绘制条款ID
+            node.append('text')
+                .attr('dy', 30)
+                .text(d => d.id);
+
+            // 更新边
+            simulation.on('tick', () => {
+                link
+                    .attr('x1', d => d.source.x)
+                    .attr('y1', d => d.source.y)
+                    .attr('x2', d => d.target.x)
+                    .attr('y2', d => d.target.y);
+
+                node.attr('transform', d => `translate(${d.x},${d.y})`);
+            });
+
+            function dragstarted(event, d) {
+                if (!event.active) simulation.alphaTarget(0.3).restart();
+                d.fx = d.x;
+                d.fy = d.y;
+            }
+
+            function dragged(event, d) {
+                d.fx = event.x;
+                d.fy = event.y;
+            }
+
+            function dragended(event, d) {
+                if (!event.active) simulation.alphaTarget(0);
+                d.fx = null;
+                d.fy = null;
+            }
+        }
+
+        // 显示详情
+        function showDetail(d) {
+            const panel = document.getElementById('detail-panel');
+            document.getElementById('detail-title').textContent = d.name;
+            document.getElementById('detail-subtitle').textContent = '条款 ' + d.id;
+
+            const statusBadge = document.getElementById('detail-status');
+            statusBadge.textContent = {'met': '已达标', 'partially_met': '部分达标', 'unmet': '未达标', 'unknown': '未知'}[d.status] || d.status;
+            statusBadge.className = 'detail-badge badge-' + d.status;
+
+            const levelBadge = document.getElementById('detail-level');
+            levelBadge.textContent = {'core': '★ 核心条款', 'basic': 'A 基本条款', 'optional': 'B 可选条款'}[d.level] || d.level;
+            levelBadge.className = 'detail-badge badge-core';
+
+            const criticalBadge = document.getElementById('detail-critical');
+            if (d.is_critical) {
+                criticalBadge.style.display = 'inline-block';
+                criticalBadge.textContent = '⚠ 关键路径';
+                criticalBadge.className = 'detail-badge badge-critical';
+            } else {
+                criticalBadge.style.display = 'none';
+            }
+
+            document.getElementById('detail-metrics').innerHTML = `
+                <div>工作量权重: ${d.weight}</div>
+                <div>依赖条款数: ${d.dependents_count}</div>
+                <div>前置条款已满足: ${d.prerequisites_met ? '是' : '否'}</div>
+                <div>预计时间: ${d.estimated_time} 天</div>
+            `;
+
+            document.getElementById('detail-recommendation').textContent = d.recommendation;
+
+            panel.classList.add('show');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-panel').classList.remove('show');
+        }
+
+        // 甘特图
+        function renderGantt() {
+            const container = document.getElementById('gantt-chart');
+            if (!ganttData || ganttData.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#888;padding:40px">暂无数据</p>';
+                return;
+            }
+
+            const margin = { top: 40, right: 30, bottom: 30, left: 200 };
+            const width = container.clientWidth - margin.left - margin.right;
+            const barHeight = 30;
+            const height = ganttData.length * (barHeight + 10) + margin.top + margin.bottom;
+
+            container.innerHTML = '';
+
+            const svg = d3.select('#gantt-chart')
+                .append('svg')
+                .attr('width', width + margin.left + margin.right)
+                .attr('height', height);
+
+            const g = svg.append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+
+            // 计算时间范围
+            const maxTime = d3.max(ganttData, d => d.start + d.duration) || 10;
+
+            // 比例尺
+            const xScale = d3.scaleLinear()
+                .domain([0, maxTime])
+                .range([0, width]);
+
+            // 绘制条形
+            g.selectAll('.gantt-bar')
+                .data(ganttData)
+                .join('rect')
+                .attr('class', d => `gantt-bar ${d.status}${d.is_critical ? ' critical' : ''}`)
+                .attr('x', d => xScale(d.start))
+                .attr('y', (d, i) => i * (barHeight + 10))
+                .attr('width', d => Math.max(xScale(d.duration), 20))
+                .attr('height', barHeight);
+
+            // 绘制标签
+            g.selectAll('.gantt-label')
+                .data(ganttData)
+                .join('text')
+                .attr('x', -10)
+                .attr('y', (d, i) => i * (barHeight + 10) + barHeight / 2)
+                .attr('text-anchor', 'end')
+                .attr('dominant-baseline', 'middle')
+                .attr('font-size', 12)
+                .text(d => `${d.clause_id} ${d.name.substring(0, 15)}${d.name.length > 15 ? '...' : ''}`);
+
+            // 绘制时间轴
+            const xAxis = d3.axisTop(xScale)
+                .ticks(10)
+                .tickFormat(d => `Day ${d}`);
+
+            g.append('g')
+                .attr('class', 'gantt-axis')
+                .call(xAxis);
+        }
+
+        // 渲染未达标条款列表
+        function renderClauseList() {
+            const container = document.getElementById('clause-list');
+            const unmetClauses = nodes.filter(n => n.status !== 'met').sort((a, b) => a.priority_rank - b.priority_rank);
+
+            if (unmetClauses.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#28a745;padding:40px">🎉 所有条款均已达标！</p>';
+                return;
+            }
+
+            container.innerHTML = unmetClauses.map((clause, idx) => `
+                <div class="clause-item" onclick="showDetail(nodes.find(n => n.id === '${clause.id}'))">
+                    <div class="clause-priority priority-${clause.priority}">${idx + 1}</div>
+                    <div class="clause-info">
+                        <div class="clause-name">${clause.name}</div>
+                        <div class="clause-meta">
+                            ${clause.id} · ${{'core': '★ 核心', 'basic': 'A 基本', 'optional': 'B 可选'}[clause.level] || clause.level}
+                            ${clause.is_critical ? ' · ⚠ 关键路径' : ''}
+                        </div>
+                    </div>
+                    <span class="detail-badge badge-${clause.status}">
+                        ${{'partially_met': '部分达标', 'unmet': '未达标', 'unknown': '未知'}[clause.status] || clause.status}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDependencyGraph();
+            renderClauseList();
+        });
+
+        // 窗口调整时重新渲染
+        window.addEventListener('resize', () => {
+            if (document.getElementById('tab-graph').classList.contains('active')) {
+                renderDependencyGraph();
+            }
+        });
+    </script>
+</body>
+</html>

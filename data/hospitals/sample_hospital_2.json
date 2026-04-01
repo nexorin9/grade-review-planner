@@ -1,0 +1,274 @@
+{
+  "hospital_id": "H002",
+  "hospital_name": "示例县中心医院",
+  "assessment_date": "2024-01-20",
+  "clauses": [
+    {
+      "clause_id": "1.1",
+      "status": "met",
+      "notes": "医疗机构执业许可证、二级甲等批复文件齐全"
+    },
+    {
+      "clause_id": "1.2",
+      "status": "met",
+      "notes": "组织架构基本完善"
+    },
+    {
+      "clause_id": "1.3",
+      "status": "unmet",
+      "notes": "五年发展规划未制定"
+    },
+    {
+      "clause_id": "1.4",
+      "status": "unmet",
+      "notes": "文化建设工作未开展"
+    },
+    {
+      "clause_id": "2.1",
+      "status": "partially_met",
+      "notes": "有制度但执行力不足"
+    },
+    {
+      "clause_id": "2.2",
+      "status": "partially_met",
+      "notes": "甲级病历率约75%，差距较大"
+    },
+    {
+      "clause_id": "2.3",
+      "status": "unmet",
+      "notes": "临床路径刚启动"
+    },
+    {
+      "clause_id": "2.4",
+      "status": "partially_met",
+      "notes": "不良事件报告制度有但报告率低"
+    },
+    {
+      "clause_id": "2.5",
+      "status": "unmet",
+      "notes": "单病种质控未开展"
+    },
+    {
+      "clause_id": "2.6",
+      "status": "partially_met",
+      "notes": "手术分级管理有制度但执行不严"
+    },
+    {
+      "clause_id": "3.1",
+      "status": "partially_met",
+      "notes": "护理人员配置基本达标但结构性短缺"
+    },
+    {
+      "clause_id": "3.2",
+      "status": "partially_met",
+      "notes": "分级护理制度执行有差距"
+    },
+    {
+      "clause_id": "3.3",
+      "status": "unmet",
+      "notes": "优质护理服务未开展"
+    },
+    {
+      "clause_id": "3.4",
+      "status": "unmet",
+      "notes": "护理信息化尚未起步"
+    },
+    {
+      "clause_id": "4.1",
+      "status": "partially_met",
+      "notes": "药事管理制度不完善"
+    },
+    {
+      "clause_id": "4.2",
+      "status": "partially_met",
+      "notes": "处方合格率约88%，未达标"
+    },
+    {
+      "clause_id": "4.3",
+      "status": "unmet",
+      "notes": "无临床药师"
+    },
+    {
+      "clause_id": "4.4",
+      "status": "unmet",
+      "notes": "药品不良反应监测体系未建立"
+    },
+    {
+      "clause_id": "5.1",
+      "status": "partially_met",
+      "notes": "设备管理有制度但台账不完整"
+    },
+    {
+      "clause_id": "5.2",
+      "status": "partially_met",
+      "notes": "影像报告质量不稳定"
+    },
+    {
+      "clause_id": "5.3",
+      "status": "partially_met",
+      "notes": "检验质控记录不全"
+    },
+    {
+      "clause_id": "5.4",
+      "status": "unmet",
+      "notes": "医疗器械不良事件未上报"
+    },
+    {
+      "clause_id": "6.1",
+      "status": "partially_met",
+      "notes": "感染管理组织人员配置不足"
+    },
+    {
+      "clause_id": "6.2",
+      "status": "partially_met",
+      "notes": "感染监测频次不够"
+    },
+    {
+      "clause_id": "6.3",
+      "status": "met",
+      "notes": "传染病报告及时"
+    },
+    {
+      "clause_id": "6.4",
+      "status": "unmet",
+      "notes": "SSI防控无专项措施"
+    },
+    {
+      "clause_id": "7.1",
+      "status": "partially_met",
+      "notes": "医患沟通制度有但执行流于形式"
+    },
+    {
+      "clause_id": "7.2",
+      "status": "unmet",
+      "notes": "患者满意度约70%，严重偏低"
+    },
+    {
+      "clause_id": "7.3",
+      "status": "unmet",
+      "notes": "医疗纠纷较多"
+    },
+    {
+      "clause_id": "8.1",
+      "status": "unmet",
+      "notes": "科研工作几乎空白"
+    },
+    {
+      "clause_id": "8.2",
+      "status": "partially_met",
+      "notes": "继续医学教育覆盖率约70%"
+    },
+    {
+      "clause_id": "8.3",
+      "status": "unmet",
+      "notes": "无临床教学资质"
+    },
+    {
+      "clause_id": "9.1",
+      "status": "partially_met",
+      "notes": "财务制度有但不规范"
+    },
+    {
+      "clause_id": "9.2",
+      "status": "partially_met",
+      "notes": "医保管理存在问题较多"
+    },
+    {
+      "clause_id": "9.3",
+      "status": "unmet",
+      "notes": "成本核算未开展"
+    },
+    {
+      "clause_id": "10.1",
+      "status": "partially_met",
+      "notes": "HIS系统功能不完整，EMR刚上线"
+    },
+    {
+      "clause_id": "10.2",
+      "status": "partially_met",
+      "notes": "数据安全制度不完善"
+    },
+    {
+      "clause_id": "10.3",
+      "status": "unmet",
+      "notes": "互联互通未开展"
+    },
+    {
+      "clause_id": "10.4",
+      "status": "unmet",
+      "notes": "CDSS未建设"
+    },
+    {
+      "clause_id": "11.1",
+      "status": "partially_met",
+      "notes": "有应急预案但演练不足"
+    },
+    {
+      "clause_id": "11.2",
+      "status": "partially_met",
+      "notes": "消防设备老化"
+    },
+    {
+      "clause_id": "11.3",
+      "status": "unmet",
+      "notes": "突发公共卫生事件应对能力弱"
+    },
+    {
+      "clause_id": "12.1",
+      "status": "unmet",
+      "notes": "绩效考核未实施"
+    },
+    {
+      "clause_id": "12.2",
+      "status": "unmet",
+      "notes": "科室目标管理未开展"
+    },
+    {
+      "clause_id": "13.1",
+      "status": "partially_met",
+      "notes": "人事档案管理不规范"
+    },
+    {
+      "clause_id": "13.2",
+      "status": "unmet",
+      "notes": "职工培训体系未建立"
+    },
+    {
+      "clause_id": "13.3",
+      "status": "unmet",
+      "notes": "职称晋升不规范"
+    },
+    {
+      "clause_id": "14.1",
+      "status": "partially_met",
+      "notes": "后勤服务满意度一般"
+    },
+    {
+      "clause_id": "14.2",
+      "status": "partially_met",
+      "notes": "物资管理混乱"
+    },
+    {
+      "clause_id": "14.3",
+      "status": "unmet",
+      "notes": "能源管理无专人负责"
+    },
+    {
+      "clause_id": "15.1",
+      "status": "unmet",
+      "notes": "临床营养管理未开展"
+    },
+    {
+      "clause_id": "15.2",
+      "status": "partially_met",
+      "notes": "输血管理基本合规"
+    },
+    {
+      "clause_id": "15.3",
+      "status": "partially_met",
+      "notes": "放射防护设备需更新"
+    }
+  ],
+  "data_quality_score": 0.78,
+  "overall_notes": "县中心医院基础薄弱，需系统性改进"
+}

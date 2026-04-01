@@ -1,0 +1,274 @@
+{
+  "hospital_id": "H001",
+  "hospital_name": "示例市人民医院",
+  "assessment_date": "2024-01-15",
+  "clauses": [
+    {
+      "clause_id": "1.1",
+      "status": "met",
+      "notes": "医疗机构执业许可证、三级甲等批复文件齐全有效"
+    },
+    {
+      "clause_id": "1.2",
+      "status": "met",
+      "notes": "组织架构完善，科室设置合理"
+    },
+    {
+      "clause_id": "1.3",
+      "status": "partially_met",
+      "notes": "有发展规划但年度计划执行率约80%"
+    },
+    {
+      "clause_id": "1.4",
+      "status": "partially_met",
+      "notes": "文化建设纲要已制定，院史馆在建"
+    },
+    {
+      "clause_id": "2.1",
+      "status": "met",
+      "notes": "医疗质量管理制度完善并有效执行"
+    },
+    {
+      "clause_id": "2.2",
+      "status": "partially_met",
+      "notes": "甲级病历率约85%，略低于90%标准"
+    },
+    {
+      "clause_id": "2.3",
+      "status": "partially_met",
+      "notes": "临床路径入径率约40%，需提升"
+    },
+    {
+      "clause_id": "2.4",
+      "status": "met",
+      "notes": "不良事件报告制度运行良好"
+    },
+    {
+      "clause_id": "2.5",
+      "status": "partially_met",
+      "notes": "单病种质控已开展但覆盖面有限"
+    },
+    {
+      "clause_id": "2.6",
+      "status": "met",
+      "notes": "医疗技术准入管理规范"
+    },
+    {
+      "clause_id": "3.1",
+      "status": "met",
+      "notes": "护理人员配置符合标准"
+    },
+    {
+      "clause_id": "3.2",
+      "status": "met",
+      "notes": "护理核心制度执行到位"
+    },
+    {
+      "clause_id": "3.3",
+      "status": "partially_met",
+      "notes": "示范病房建设需加强"
+    },
+    {
+      "clause_id": "3.4",
+      "status": "unmet",
+      "notes": "护理信息系统刚起步，移动护理未上线"
+    },
+    {
+      "clause_id": "4.1",
+      "status": "met",
+      "notes": "药事管理制度健全"
+    },
+    {
+      "clause_id": "4.2",
+      "status": "met",
+      "notes": "处方合格率98%，点评覆盖率35%"
+    },
+    {
+      "clause_id": "4.3",
+      "status": "unmet",
+      "notes": "临床药师配置不足，仅2人"
+    },
+    {
+      "clause_id": "4.4",
+      "status": "partially_met",
+      "notes": "不良反应监测有记录但上报率偏低"
+    },
+    {
+      "clause_id": "5.1",
+      "status": "met",
+      "notes": "设备管理制度完善"
+    },
+    {
+      "clause_id": "5.2",
+      "status": "partially_met",
+      "notes": "部分影像报告超时"
+    },
+    {
+      "clause_id": "5.3",
+      "status": "met",
+      "notes": "检验质量控制良好，室间质评合格"
+    },
+    {
+      "clause_id": "5.4",
+      "status": "partially_met",
+      "notes": "医疗器械不良事件有记录但数量偏少"
+    },
+    {
+      "clause_id": "6.1",
+      "status": "met",
+      "notes": "感染管理组织健全"
+    },
+    {
+      "clause_id": "6.2",
+      "status": "met",
+      "notes": "感染监测工作规范"
+    },
+    {
+      "clause_id": "6.3",
+      "status": "met",
+      "notes": "传染病管理规范，报告及时"
+    },
+    {
+      "clause_id": "6.4",
+      "status": "partially_met",
+      "notes": "SSI防控有措施但监测数据收集不全"
+    },
+    {
+      "clause_id": "7.1",
+      "status": "met",
+      "notes": "医患沟通制度完善"
+    },
+    {
+      "clause_id": "7.2",
+      "status": "partially_met",
+      "notes": "满意度约82%，略低"
+    },
+    {
+      "clause_id": "7.3",
+      "status": "partially_met",
+      "notes": "有纠纷处理机制但档案管理不规范"
+    },
+    {
+      "clause_id": "8.1",
+      "status": "partially_met",
+      "notes": "有科研但产出较少"
+    },
+    {
+      "clause_id": "8.2",
+      "status": "met",
+      "notes": "继续医学教育覆盖率100%"
+    },
+    {
+      "clause_id": "8.3",
+      "status": "unmet",
+      "notes": "临床教学管理较薄弱，未通过教学评审"
+    },
+    {
+      "clause_id": "9.1",
+      "status": "met",
+      "notes": "财务制度健全"
+    },
+    {
+      "clause_id": "9.2",
+      "status": "partially_met",
+      "notes": "存在少量医保审核差异"
+    },
+    {
+      "clause_id": "9.3",
+      "status": "unmet",
+      "notes": "成本核算尚未完全实现"
+    },
+    {
+      "clause_id": "10.1",
+      "status": "met",
+      "notes": "信息系统覆盖主要业务"
+    },
+    {
+      "clause_id": "10.2",
+      "status": "met",
+      "notes": "数据安全制度完善"
+    },
+    {
+      "clause_id": "10.3",
+      "status": "partially_met",
+      "notes": "正在进行互联互通测评准备"
+    },
+    {
+      "clause_id": "10.4",
+      "status": "unmet",
+      "notes": "CDSS系统尚未建设"
+    },
+    {
+      "clause_id": "11.1",
+      "status": "met",
+      "notes": "应急预案体系完善"
+    },
+    {
+      "clause_id": "11.2",
+      "status": "met",
+      "notes": "消防安全达标"
+    },
+    {
+      "clause_id": "11.3",
+      "status": "partially_met",
+      "notes": "有演练但频次不够，未做过真实事件复盘"
+    },
+    {
+      "clause_id": "12.1",
+      "status": "partially_met",
+      "notes": "绩效考核方案需优化"
+    },
+    {
+      "clause_id": "12.2",
+      "status": "unmet",
+      "notes": "科室目标管理尚未实施"
+    },
+    {
+      "clause_id": "13.1",
+      "status": "met",
+      "notes": "人力资源管理制度完善"
+    },
+    {
+      "clause_id": "13.2",
+      "status": "partially_met",
+      "notes": "培训覆盖率约85%，略低"
+    },
+    {
+      "clause_id": "13.3",
+      "status": "partially_met",
+      "notes": "职称晋升程序存在争议"
+    },
+    {
+      "clause_id": "14.1",
+      "status": "met",
+      "notes": "后勤服务保障有力"
+    },
+    {
+      "clause_id": "14.2",
+      "status": "met",
+      "notes": "物资供应链管理规范"
+    },
+    {
+      "clause_id": "14.3",
+      "status": "unmet",
+      "notes": "能源管理有制度但执行不到位"
+    },
+    {
+      "clause_id": "15.1",
+      "status": "unmet",
+      "notes": "临床营养管理刚起步"
+    },
+    {
+      "clause_id": "15.2",
+      "status": "met",
+      "notes": "输血管理规范，无安全事故"
+    },
+    {
+      "clause_id": "15.3",
+      "status": "met",
+      "notes": "放射防护达标"
+    }
+  ],
+  "data_quality_score": 0.92,
+  "overall_notes": "示例医院整体管理规范，但部分条款需持续改进"
+}
